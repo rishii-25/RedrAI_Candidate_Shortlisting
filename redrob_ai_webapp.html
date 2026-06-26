@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>RedrAI — Intelligent Candidate Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060B18;--bg2:#0C1225;--surface:#111827;--surface2:#1A2236;--surface3:#1F2A40;
+  --border:#1E2D45;--border2:#263450;
+  --indigo:#5B6EF7;--indigo2:#7B8CF9;--teal:#3ECDC4;--amber:#F5A623;--rose:#F75B7A;--green:#36D399;
+  --text:#EDF0FA;--text2:#8896B3;--text3:#4A5878;
+  --r:10px;--r2:16px;--r3:24px;
+  --mono:"DM Mono",monospace;--sans:"Plus Jakarta Sans",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;overflow:hidden}
+.view{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .45s,transform .45s;will-change:transform,opacity}
+.view.hidden{opacity:0;pointer-events:none;transform:translateY(18px)}
+
+/* ─── LANDING ─────────────────────────────────────────── */
+#v-land{align-items:center;justify-content:center;overflow:hidden}
+#starfield{position:absolute;inset:0;width:100%;height:100%}
+.land-center{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;max-width:740px;padding:0 24px;text-align:center}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--indigo);text-transform:uppercase;margin-bottom:22px}
+.land-h1{font-size:clamp(36px,5.5vw,68px);font-weight:800;line-height:1.06;letter-spacing:-2px;margin-bottom:14px}
+.grad{background:linear-gradient(135deg,var(--indigo),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.land-sub{font-size:15px;color:var(--text2);line-height:1.7;max-width:500px;margin-bottom:44px}
+.card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r3);padding:28px;width:100%;max-width:660px;text-align:left}
+.card-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.9px;margin-bottom:5px;display:block}
+textarea.jd{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:11px 14px;color:var(--text);font:12px/1.65 var(--sans);outline:none;resize:vertical;min-height:96px;margin-bottom:14px;transition:border-color .2s}
+textarea.jd:focus{border-color:var(--indigo)}
+.two-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.drop-zone{border:1.5px dashed var(--border2);border-radius:var(--r);padding:18px 12px;cursor:pointer;text-align:center;transition:all .2s;position:relative}
+.drop-zone:hover,.drop-zone.active{border-color:var(--indigo);background:rgba(91,110,247,.06)}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.drop-icon{font-size:22px;margin-bottom:4px}
+.drop-lbl{font-size:11px;color:var(--text3)}
+.drop-sub{font-size:10px;color:var(--text3);margin-top:2px}
+.drop-name{font-size:10px;color:var(--indigo);font-family:var(--mono);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfg-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.cfg-group{display:flex;flex-direction:column;gap:5px}
+.cfg-group input{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:9px 13px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;transition:border-color .2s}
+.cfg-group input:focus{border-color:var(--indigo)}
+.run-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--indigo),#8290FF);border:none;border-radius:var(--r);color:#fff;font:700 14px/1 var(--sans);cursor:pointer;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;gap:9px;transition:transform .15s,box-shadow .15s}
+.run-btn:hover{transform:translateY(-1px);box-shadow:0 8px 32px rgba(91,110,247,.4)}
+.run-btn:active{transform:none}
+.run-arrow{display:inline-block;transition:transform .25s}
+.run-btn:hover .run-arrow{transform:translateX(3px)}
+.demo-link{text-align:center;margin-top:13px;font-size:11px;color:var(--text3)}
+.demo-link a{color:var(--indigo2);cursor:pointer}
+.demo-link a:hover{text-decoration:underline}
+
+/* ─── PIPELINE ────────────────────────────────────────── */
+#v-pipe{justify-content:center;align-items:center}
+.pipe-wrap{width:100%;max-width:700px;padding:0 24px;z-index:2}
+.pipe-hdr{text-align:center;margin-bottom:44px}
+.pipe-hdr h2{font-size:30px;font-weight:800;letter-spacing:-1px;margin-bottom:6px}
+.pipe-hdr p{font-size:13px;color:var(--text2)}
+.stages{display:flex;flex-direction:column;gap:10px;margin-bottom:32px}
+.stage{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:var(--r2);border:1px solid var(--border);background:var(--surface);transition:all .4s}
+.stage.act{border-color:var(--indigo);background:rgba(91,110,247,.08);box-shadow:0 0 0 1px rgba(91,110,247,.15)}
+.stage.done{border-color:rgba(54,211,153,.22);background:rgba(54,211,153,.05)}
+.st-icon{width:34px;height:34px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;transition:all .4s}
+.stage.act .st-icon{background:rgba(91,110,247,.2);animation:pulse 1.5s ease-in-out infinite}
+.stage.done .st-icon{background:rgba(54,211,153,.12);color:var(--green)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(91,110,247,.5)}60%{box-shadow:0 0 0 9px rgba(91,110,247,0)}}
+.st-body{flex:1}
+.st-name{font-size:13px;font-weight:600}
+.st-desc{font-size:11px;color:var(--text3);margin-top:2px}
+.stage.act .st-name{color:var(--indigo2)}
+.stage.done .st-name{color:var(--green)}
+.st-tick{font-size:14px;color:var(--green);opacity:0;transition:opacity .3s}
+.stage.done .st-tick{opacity:1}
+.prog-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:16px 18px}
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.prog-lbl{font-size:12px;color:var(--text2)}
+.prog-eta{font-family:var(--mono);font-size:14px;color:var(--teal);font-weight:400}
+.prog-track{height:5px;background:var(--surface3);border-radius:5px;overflow:hidden}
+.prog-fill{height:5px;background:linear-gradient(90deg,var(--indigo),var(--teal));border-radius:5px;transition:width .5s ease;width:0}
+.log-box{margin-top:11px;font-family:var(--mono);font-size:10px;color:var(--text3);min-height:40px;overflow:hidden}
+.log-line{line-height:1.7;animation:logIn .25s ease}
+@keyframes logIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ─── DASHBOARD ───────────────────────────────────────── */
+#v-dash{flex-direction:row}
+.topbar{position:absolute;top:0;left:0;right:0;height:50px;background:rgba(6,11,24,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:14px;z-index:20}
+.logo{font-family:var(--mono);font-size:14px;letter-spacing:-.3px}
+.logo em{color:var(--indigo);font-style:normal}
+.tb-div{width:1px;height:18px;background:var(--border2)}
+.role-tag{background:var(--surface2);border:1px solid var(--border2);border-radius:20px;padding:3px 12px;font-size:11px;color:var(--text2);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.role-tag b{color:var(--text)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.stat-chip{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:4px 11px;font-size:10px;color:var(--text2);display:flex;align-items:center;gap:5px}
+.stat-chip .v{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--text)}
+.new-btn{background:transparent;border:1px solid var(--border2);border-radius:7px;padding:5px 13px;font:600 11px var(--sans);color:var(--indigo2);cursor:pointer;transition:all .15s}
+.new-btn:hover{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+/* sidebar */
+.sidebar{width:296px;flex-shrink:0;border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;overflow:hidden;margin-top:50px}
+.sb-search-wrap{padding:11px 13px;border-bottom:1px solid var(--border)}
+.sb-search{display:flex;align-items:center;gap:7px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:6px 11px}
+.sb-search input{flex:1;background:none;border:none;outline:none;color:var(--text);font:12px var(--sans)}
+.sb-search input::placeholder{color:var(--text3)}
+.sb-filters{padding:9px 13px;border-bottom:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap}
+.f-btn{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 10px;font-size:10px;color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.f-btn.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.sb-list{flex:1;overflow-y:auto;padding:7px}
+.sb-list::-webkit-scrollbar{width:3px}
+.sb-list::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.ccard{padding:11px;border-radius:9px;border:1px solid transparent;cursor:pointer;transition:all .15s;margin-bottom:3px}
+.ccard:hover{background:var(--surface2);border-color:var(--border)}
+.ccard.sel{background:var(--surface2);border-color:var(--indigo)}
+.cc-top{display:flex;align-items:center;gap:9px}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:500 11px var(--mono);flex-shrink:0}
+.cc-meta{flex:1;min-width:0}
+.cc-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-role{font-size:10px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.cc-rank{font:10px var(--mono);color:var(--text3)}
+.cc-bar-row{display:flex;align-items:center;gap:7px;margin-top:8px}
+.cc-bar-bg{flex:1;height:3px;background:var(--surface3);border-radius:3px}
+.cc-bar{height:3px;border-radius:3px}
+.cc-score{font:500 11px var(--mono)}
+.auth-pip{width:5px;height:5px;border-radius:50%}
+/* main */
+.dash-main{flex:1;overflow-y:auto;margin-top:50px;background:var(--bg)}
+.dash-main::-webkit-scrollbar{width:4px}
+.dash-main::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.empty-det{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:var(--text3)}
+/* detail */
+.det{padding:24px}
+.det-hero{display:flex;align-items:flex-start;gap:18px;margin-bottom:22px}
+.av-lg{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:500 19px var(--mono);flex-shrink:0}
+.det-info{flex:1}
+.det-name{font-size:22px;font-weight:800;letter-spacing:-.8px;margin-bottom:3px}
+.det-sub{font-size:13px;color:var(--text2);margin-bottom:9px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 9px;font-size:10px;color:var(--text2)}
+.tag.g{background:rgba(54,211,153,.09);border-color:rgba(54,211,153,.2);color:var(--green)}
+.tag.b{background:rgba(91,110,247,.09);border-color:rgba(91,110,247,.2);color:var(--indigo2)}
+.tag.a{background:rgba(245,166,35,.09);border-color:rgba(245,166,35,.2);color:var(--amber)}
+.score-hero{text-align:right;flex-shrink:0}
+.score-big{font:400 50px var(--mono);line-height:1}
+.score-lbl{font-size:9px;color:var(--text3);margin-top:2px}
+.score-rank{font-size:9px;color:var(--text3)}
+/* auth banner */
+.auth-ban{border-radius:var(--r);padding:9px 13px;font-size:11px;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.auth-ban.ok{background:rgba(54,211,153,.07);border:1px solid rgba(54,211,153,.18);color:var(--green)}
+.auth-ban.warn{background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.18);color:var(--amber)}
+.auth-ban.err{background:rgba(247,91,122,.07);border:1px solid rgba(247,91,122,.18);color:var(--rose)}
+/* radar + scores */
+.viz-row{display:grid;grid-template-columns:196px 1fr;gap:14px;margin-bottom:18px}
+.radar-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:14px;display:flex;flex-direction:column;align-items:center}
+.radar-lbl{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.scores-grid{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+.s-tile{display:flex;flex-direction:column;gap:3px}
+.s-tile-lbl{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.s-tile-val{font:400 25px var(--mono);line-height:1}
+.s-tile-track{height:2px;background:var(--surface3);border-radius:2px;margin-top:4px}
+.s-tile-fill{height:2px;border-radius:2px}
+/* sections */
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:15px;margin-bottom:14px}
+.sec-h{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.sec-h::after{content:"";flex:1;height:1px;background:var(--border)}
+.reasoning{font-size:13px;color:var(--text2);line-height:1.78;font-style:italic}
+.pill-row{display:flex;flex-wrap:wrap;gap:7px}
+.pill{padding:4px 10px;border-radius:20px;font-size:11px}
+.pill.s{background:rgba(62,205,196,.1);border:1px solid rgba(62,205,196,.18);color:var(--teal)}
+.pill.g{background:rgba(247,91,122,.1);border:1px solid rgba(247,91,122,.18);color:var(--rose)}
+.two-sec{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.two-sec>.sec{margin-bottom:0}
+.sig-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
+.sig-row:last-child{border:none}
+.sig-k{font-size:11px;color:var(--text2)}
+.sig-v{font:11px var(--mono);color:var(--text)}
+.c-hi{color:var(--green)}
+.c-mi{color:var(--amber)}
+.c-lo{color:var(--rose)}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div class="view" id="v-land">
+  <canvas id="starfield"></canvas>
+  <div class="land-center">
+    <div class="eyebrow">Hack2Skill · Data &amp; AI Challenge 2026</div>
+    <h1 class="land-h1">Rank candidates<br>the way <span class="grad">recruiters think</span></h1>
+    <p class="land-sub">Paste a job description and upload your candidate list — the AI pipeline runs semantic pre-filtering, LLM deep evaluation and MMR diversity selection and delivers an explainable shortlist in minutes.</p>
+    <div class="card">
+      <label class="card-label">Job description</label>
+      <textarea class="jd" id="jd-inp" placeholder="Paste the full job description here — the LLM will extract role DNA: hard requirements, soft requirements, implicit needs and a semantic search query optimised for retrieval.&#10;&#10;Alternatively upload a .txt/.docx file using the slot below."></textarea>
+      <div class="two-grid">
+        <div class="drop-zone" id="dz-cands">
+          <input type="file" id="f-cands" accept=".jsonl,.json"/>
+          <div class="drop-icon">📂</div>
+          <div class="drop-lbl">candidates.jsonl</div>
+          <div class="drop-sub">dataset file</div>
+          <div class="drop-name" id="fn-cands"></div>
+        </div>
+        <div class="drop-zone" id="dz-jd">
+          <input type="file" id="f-jd" accept=".docx,.txt"/>
+          <div class="drop-icon">📄</div>
+          <div class="drop-lbl">JD file (optional)</div>
+          <div class="drop-sub">.docx / .txt</div>
+          <div class="drop-name" id="fn-jd"></div>
+        </div>
+      </div>
+      <div class="cfg-row">
+        <div class="cfg-group">
+          <label class="card-label">Pre-filter pool size</label>
+          <input type="number" id="cfg-k" value="400" min="50" max="2000"/>
+        </div>
+        <div class="cfg-group">
+          <label class="card-label">Final shortlist size</label>
+          <input type="number" id="cfg-n" value="25" min="5" max="100"/>
+        </div>
+      </div>
+      <button class="run-btn" onclick="startRun()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21"/></svg>
+        Run pipeline
+        <span class="run-arrow">→</span>
+      </button>
+      <div class="demo-link">No dataset yet? <a onclick="loadDemo()">Load demo results →</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- PIPELINE -->
+<div class="view hidden" id="v-pipe">
+  <div class="pipe-wrap">
+    <div class="pipe-hdr">
+      <h2>Pipeline running</h2>
+      <p id="pipe-sub">Initialising…</p>
+    </div>
+    <div class="stages">
+      <div class="stage" id="s0"><div class="st-icon">🔍</div><div class="st-body"><div class="st-name">Role intelligence</div><div class="st-desc">LLM extracts structured role DNA from job description</div></div><div class="st-tick">✓</div></div>
+      <div class="stage" id="s1"><div class="st-icon">👤</div><div class="st-body"><div class="st-name">Candidate profiling</div><div class="st-desc">Schema-driven structuring — career trajectories, evidenced skills, engagement signals</div></div><div class="st-tick">✓</div></div>
+      <div class="stage" id="s2"><div class="st-icon">⚡</div><div class="st-body"><div class="st-name">Semantic pre-filter</div><div class="st-desc">Bi-encoder embeddings narrow 100k+ pool in GPU-batched passes</div></div><div class="st-tick">✓</div></div>
+      <div class="stage" id="s3"><div class="st-icon">🧠</div><div class="st-body"><div class="st-name">Deep LLM evaluation</div><div class="st-desc" id="s3-desc">Multi-dimensional fit scoring — skill match, trajectory, authenticity</div></div><div class="st-tick">✓</div></div>
+      <div class="stage" id="s4"><div class="st-icon">🏆</div><div class="st-body"><div class="st-name">Ranking &amp; diversity</div><div class="st-desc">Composite score + MMR diversity pass — final shortlist selection</div></div><div class="st-tick">✓</div></div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-row">
+        <span class="prog-lbl" id="prog-lbl">Starting up…</span>
+        <span class="prog-eta" id="prog-eta">—</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="log-box" id="log-box"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="view hidden" id="v-dash">
+  <div class="topbar">
+    <div class="logo">Redr<em>AI</em></div>
+    <div class="tb-div"></div>
+    <div class="role-tag" id="tb-role">—</div>
+    <div class="tb-right">
+      <div class="stat-chip">Screened <span class="v" id="tb-screened">—</span></div>
+      <div class="stat-chip">Shortlisted <span class="v" id="tb-short">—</span></div>
+      <div class="stat-chip">Avg fit <span class="v" id="tb-avg">—</span></div>
+      <button class="new-btn" onclick="goLand()">+ New search</button>
+    </div>
+  </div>
+  <div class="sidebar">
+    <div class="sb-search-wrap">
+      <div class="sb-search">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="sb-q" placeholder="Search name or title…" oninput="renderList()"/>
+      </div>
+    </div>
+    <div class="sb-filters">
+      <div class="f-btn on" onclick="setF('all',this)">All</div>
+      <div class="f-btn" onclick="setF('clean',this)">No concerns</div>
+      <div class="f-btn" onclick="setF('high',this)">High fit ≥80</div>
+    </div>
+    <div class="sb-list" id="sb-list"></div>
+  </div>
+  <div class="dash-main" id="dash-main">
+    <div class="empty-det">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <span style="font-size:12px">Select a candidate to explore their profile</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────
+const DEMO = [{"shortlist_rank": 1, "candidate_id": "CAND_0005260", "name": "Mira Ghosh", "current_title": "Senior NLP Engineer", "current_company": "Netflix", "final_rank_score": 86.84, "scores": {"composite_fit": 88, "skill_match": 85, "experience_relevance": 90, "trajectory": 88, "semantic_similarity": 0.8284, "engagement": 86.7}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has relevant experience in NLP and embeddings, which aligns well with the role requirements. They have a solid track record in production ML systems and show adaptability across different environments.", "key_strengths": ["Strong NLP experience", "Experience with embeddings and hybrid search", "Good fit for fast-paced environment"], "key_gaps": ["Limited evidence of vector database experience", "No explicit mention of distributed systems or large-scale optimization"], "location": "Chennai, Tamil Nadu", "years_of_experience": 5.2, "engagement_score": 86.7}, {"shortlist_rank": 2, "candidate_id": "CAND_0018499", "name": "Aarav Trivedi", "current_title": "Senior Machine Learning Engineer", "current_company": "Zomato", "final_rank_score": 86.56, "scores": {"composite_fit": 88, "skill_match": 85, "experience_relevance": 90, "trajectory": 80, "semantic_similarity": 0.8554, "engagement": 78.5}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has extensive experience in building production ML systems, particularly in search, retrieval, and ranking, which aligns well with the role requirements. The recent roles show consistent growth and relevance to the position.", "key_strengths": ["Extensive experience in production ML systems", "Recent hands-on experience with embeddings and hybrid retrieval", "Strong background in evaluation frameworks and end-to-end system shipping"], "key_gaps": ["Limited direct experience with sentence-transformers, OpenAI embeddings, and Pinecone", "No explicit mention of open-source contributions or distributed systems experience"], "location": "Noida, Uttar Pradesh", "years_of_experience": 7.2, "engagement_score": 78.5}, {"shortlist_rank": 3, "candidate_id": "CAND_0039754", "name": "Mira Banerjee", "current_title": "Senior Applied Scientist", "current_company": "Meta", "final_rank_score": 86.44, "scores": {"composite_fit": 88, "skill_match": 85, "experience_relevance": 90, "trajectory": 80, "semantic_similarity": 0.8653, "engagement": 75.3}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has extensive experience in building production ML systems, particularly in search, retrieval, and ranking, which aligns well with the role requirements. They have relevant skills and have demonstrated success in scaling systems.", "key_strengths": ["Extensive experience in search, retrieval, and ranking", "Proven track record of improving NDCG@10", "Experience with embedding model selection and fine-tuning"], "key_gaps": ["Limited direct experience with embeddings-based retrieval tools like sentence-transformers or OpenAI embeddings", "No explicit mention of working with vector databases or hybrid search systems"], "location": "Indore, Madhya Pradesh", "years_of_experience": 16.2, "engagement_score": 75.3}, {"shortlist_rank": 4, "candidate_id": "CAND_0081846", "name": "Arjun Khanna", "current_title": "Lead AI Engineer", "current_company": "Razorpay", "final_rank_score": 85.95, "scores": {"composite_fit": 88, "skill_match": 85, "experience_relevance": 90, "trajectory": 80, "semantic_similarity": 0.8263, "engagement": 78.2}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has extensive experience in embedding-based retrieval and vector databases, aligning well with the role requirements. They have also demonstrated success in shipping large-scale systems and have a strong background in evaluation frameworks.", "key_strengths": ["Production experience with embeddings-based retrieval", "Experience with vector databases", "Strong track record in shipping large-scale systems"], "key_gaps": ["Limited evidence of LLM fine-tuning or learning-to-rank models", "No explicit mention of Pinecone, Weaviate, Qdrant, or Milvus"], "location": "Jaipur, Rajasthan", "years_of_experience": 6.7, "engagement_score": 78.2}, {"shortlist_rank": 5, "candidate_id": "CAND_0002025", "name": "Ira Dalal", "current_title": "Senior AI Engineer", "current_company": "Apple", "final_rank_score": 85.93, "scores": {"composite_fit": 87, "skill_match": 85, "experience_relevance": 90, "trajectory": 88, "semantic_similarity": 0.8905, "engagement": 72.2}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has extensive experience in building production ML systems and aligns well with the role requirements, especially in embeddings-based retrieval and vector databases. The recent roles and skills listed support the claims.", "key_strengths": ["Extensive experience in embeddings-based retrieval and vector databases", "Proven track record in shipping end-to-end systems", "Strong background in hybrid retrieval and learning-to-rank"], "key_gaps": ["Limited evidence of experience with Pinecone, Milvus, or other specified vector databases", "No explicit mention of experience with FAISS or other specified tools in the work history"], "location": "Trivandrum, Kerala", "years_of_experience": 5.9, "engagement_score": 72.2}, {"shortlist_rank": 6, "candidate_id": "CAND_0006418", "name": "Rahul Mukherjee", "current_title": "Machine Learning Engineer", "current_company": "Verloop.io", "final_rank_score": 85.52, "scores": {"composite_fit": 88, "skill_match": 85, "experience_relevance": 90, "trajectory": 88, "semantic_similarity": 0.8141, "engagement": 76.4}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has relevant experience and skills in embeddings, vector databases, and evaluation frameworks, aligning well with the role requirements. The recent role at Verloop.io shows hands-on experience in shipping systems, which is a key requirement.", "key_strengths": ["Production experience with embeddings-based retrieval", "Experience with vector databases", "Designing evaluation frameworks", "Recent experience in shipping end-to-end systems"], "key_gaps": ["Limited direct experience with LLM fine-tuning or distributed systems", "No explicit mention of Pinecone, Qdrant, or other specific vector databases mentioned in the role requirements"], "location": "Gurgaon, Haryana", "years_of_experience": 5.7, "engagement_score": 76.4}, {"shortlist_rank": 7, "candidate_id": "CAND_0008425", "name": "Myra Krishnan", "current_title": "Senior NLP Engineer", "current_company": "Ola", "final_rank_score": 84.58, "scores": {"composite_fit": 88, "skill_match": 85, "experience_relevance": 90, "trajectory": 80, "semantic_similarity": 0.8473, "engagement": 60.3}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has extensive experience in production ML systems, particularly in search, retrieval, and ranking, aligning well with the role requirements. They have demonstrated success in scaling systems and improving performance metrics.", "key_strengths": ["Production experience with embeddings-based retrieval", "Strong Python and code quality", "End-to-end system shipping experience"], "key_gaps": ["Lack of explicit mention of vector databases or hybrid search", "No direct mention of Pinecone, Qdrant, or other specified vector databases"], "location": "Kolkata, West Bengal", "years_of_experience": 7.8, "engagement_score": 60.3}, {"shortlist_rank": 8, "candidate_id": "CAND_0024620", "name": "Avni Rao", "current_title": "AI Engineer", "current_company": "PharmEasy", "final_rank_score": 81.66, "scores": {"composite_fit": 83, "skill_match": 85, "experience_relevance": 80, "trajectory": 85, "semantic_similarity": 0.8244, "engagement": 70.7}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has relevant experience in embedding-based retrieval and vector databases, aligning well with the role requirements. They have a solid track record in applied AI and ML, particularly in recommendation systems, which is a key area for this role.", "key_strengths": ["Production experience with embeddings-based retrieval", "Experience with vector databases", "Strong background in recommendation systems"], "key_gaps": ["Limited evidence of LLM fine-tuning or learning-to-rank models", "No explicit mention of distributed systems or large-scale inference optimization"], "location": "New York", "years_of_experience": 5.9, "engagement_score": 70.7}, {"shortlist_rank": 9, "candidate_id": "CAND_0052328", "name": "Vikram Banerjee", "current_title": "Recommendation Systems Engineer", "current_company": "Amazon", "final_rank_score": 81.44, "scores": {"composite_fit": 82, "skill_match": 78, "experience_relevance": 85, "trajectory": 80, "semantic_similarity": 0.8212, "engagement": 76.2}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has relevant experience in recommendation systems and shows a strong track record in applied machine learning. They have the necessary skills and recent roles that align with the position requirements.", "key_strengths": ["Strong experience in recommendation systems", "Recent roles in relevant fields", "Good educational background"], "key_gaps": ["Limited explicit mention of embeddings-based retrieval", "No direct experience with vector databases or hybrid search"], "location": "Pune, Maharashtra", "years_of_experience": 6.5, "engagement_score": 76.2}, {"shortlist_rank": 10, "candidate_id": "CAND_0030953", "name": "Dhruv Hegde", "current_title": "Search Engineer", "current_company": "Nykaa", "final_rank_score": 81.11, "scores": {"composite_fit": 82, "skill_match": 85, "experience_relevance": 80, "trajectory": 75, "semantic_similarity": 0.819, "engagement": 73.3}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has relevant experience in embedding-based retrieval and vector databases, aligning well with the role requirements. However, there are gaps in some key areas like LLM fine-tuning and distributed systems.", "key_strengths": ["Embedding-based retrieval", "Vector databases", "NLP experience"], "key_gaps": ["LLM fine-tuning", "Distributed systems"], "location": "Chennai, Tamil Nadu", "years_of_experience": 7.8, "engagement_score": 73.3}, {"shortlist_rank": 11, "candidate_id": "CAND_0069905", "name": "Nisha Bansal", "current_title": "Applied ML Engineer", "current_company": "Sarvam AI", "final_rank_score": 81.04, "scores": {"composite_fit": 82, "skill_match": 78, "experience_relevance": 85, "trajectory": 80, "semantic_similarity": 0.8227, "engagement": 71.9}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has relevant experience in embedding-based retrieval and vector databases, which aligns well with the role requirements. However, there are gaps in some key areas like distributed systems and open-source contributions.", "key_strengths": ["Production experience with embeddings-based retrieval", "Experience with vector databases", "Long-term experience in applied ML"], "key_gaps": ["Lack of explicit experience with distributed systems", "Limited evidence of open-source contributions"], "location": "Bhubaneswar, Odisha", "years_of_experience": 6.6, "engagement_score": 71.9}, {"shortlist_rank": 12, "candidate_id": "CAND_0083879", "name": "Mira Reddy", "current_title": "Machine Learning Engineer", "current_company": "Ola", "final_rank_score": 80.87, "scores": {"composite_fit": 83, "skill_match": 85, "experience_relevance": 80, "trajectory": 85, "semantic_similarity": 0.7949, "engagement": 68.7}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has extensive experience in building ML-powered features and has worked on production systems, aligning well with the role requirements. However, there are some gaps in specific technologies like Pinecone and Qdrant.", "key_strengths": ["Production experience with embeddings and vector databases", "Strong background in NLP and applied AI", "Long-term experience in shipping real systems"], "key_gaps": ["Limited evidence of hands-on experience with Pinecone and Qdrant", "No explicit mention of distributed systems or large-scale inference optimization"], "location": "Noida, Uttar Pradesh", "years_of_experience": 7.1, "engagement_score": 68.7}, {"shortlist_rank": 13, "candidate_id": "CAND_0055905", "name": "Anika Rao", "current_title": "Senior Machine Learning Engineer", "current_company": "Flipkart", "final_rank_score": 80.61, "scores": {"composite_fit": 80, "skill_match": 75, "experience_relevance": 85, "trajectory": 80, "semantic_similarity": 0.851, "engagement": 75.9}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has extensive experience in embedding-based retrieval and vector databases, aligning well with the role requirements. However, there are gaps in some key areas like LLM fine-tuning and distributed systems.", "key_strengths": ["Production experience with embeddings-based retrieval", "Strong experience in vector databases and hybrid search", "Significant experience in end-to-end system shipping"], "key_gaps": ["Limited evidence of LLM fine-tuning experience", "No explicit mention of distributed systems or large-scale inference optimization"], "location": "London", "years_of_experience": 8.1, "engagement_score": 75.9}, {"shortlist_rank": 14, "candidate_id": "CAND_0011162", "name": "Nisha Sharma", "current_title": "Recommendation Systems Engineer", "current_company": "upGrad", "final_rank_score": 80.57, "scores": {"composite_fit": 82, "skill_match": 78, "experience_relevance": 85, "trajectory": 80, "semantic_similarity": 0.8032, "engagement": 71.1}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has relevant experience in embedding-based retrieval and vector databases, aligning well with the role requirements. The recent migration project shows hands-on experience in production systems, though some skills like FAISS and LangChain are not directly evidenced.", "key_strengths": ["Production experience with embeddings-based retrieval", "Experience with vector databases", "Strong ML background"], "key_gaps": ["Limited direct evidence for FAISS and LangChain", "No explicit mention of LLM fine-tuning or learning-to-rank models"], "location": "Coimbatore, Tamil Nadu", "years_of_experience": 5.8, "engagement_score": 71.1}, {"shortlist_rank": 15, "candidate_id": "CAND_0086022", "name": "Dhruv Naidu", "current_title": "Senior Applied Scientist", "current_company": "Sarvam AI", "final_rank_score": 80.43, "scores": {"composite_fit": 82, "skill_match": 78, "experience_relevance": 85, "trajectory": 80, "semantic_similarity": 0.8317, "engagement": 64.0}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has relevant experience in embedding-based retrieval and vector databases, aligning well with the role requirements. They have a solid track record in shipping production systems and show adaptability across different roles and environments.", "key_strengths": ["Production experience with embeddings-based retrieval", "Experience with vector databases", "Track record of shipping end-to-end systems"], "key_gaps": ["Limited direct experience with hybrid search systems", "No explicit mention of LLM fine-tuning or learning-to-rank models"], "location": "Kolkata, West Bengal", "years_of_experience": 5.3, "engagement_score": 64.0}, {"shortlist_rank": 16, "candidate_id": "CAND_0078492", "name": "Aadhya Vora", "current_title": "Recommendation Systems Engineer", "current_company": "Verloop.io", "final_rank_score": 80.06, "scores": {"composite_fit": 82, "skill_match": 85, "experience_relevance": 80, "trajectory": 75, "semantic_similarity": 0.7983, "engagement": 66.9}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has relevant experience in building recommendation systems and semantic search infrastructure, aligning well with the role requirements. However, there are gaps in some key areas like vector databases and LLM fine-tuning.", "key_strengths": ["Production experience with embeddings-based retrieval", "Experience with FAISS and sentence-transformers", "Background in recommendation systems"], "key_gaps": ["Limited experience with vector databases like Pinecone or Qdrant", "No explicit mention of LLM fine-tuning or learning-to-rank models"], "location": "Kochi, Kerala", "years_of_experience": 5.1, "engagement_score": 66.9}, {"shortlist_rank": 17, "candidate_id": "CAND_0053695", "name": "Sanjay Sharma", "current_title": "Recommendation Systems Engineer", "current_company": "Meesho", "final_rank_score": 78.98, "scores": {"composite_fit": 82, "skill_match": 78, "experience_relevance": 85, "trajectory": 80, "semantic_similarity": 0.8084, "engagement": 54.1}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has extensive experience in building recommendation systems and has worked with embeddings and vector databases, aligning well with the role requirements. However, there are some inconsistencies in the claimed skills.", "key_strengths": ["Production experience with embeddings-based retrieval", "Experience with vector databases and hybrid search", "Background in recommendation systems and applied AI"], "key_gaps": ["Limited evidence of hands-on experience with LLM fine-tuning or learning-to-rank models", "No explicit mention of distributed systems or large-scale inference optimization"], "location": "Bhubaneswar, Odisha", "years_of_experience": 5.8, "engagement_score": 54.1}, {"shortlist_rank": 18, "candidate_id": "CAND_0074225", "name": "Kabir Agarwal", "current_title": "Machine Learning Engineer", "current_company": "Unacademy", "final_rank_score": 77.75, "scores": {"composite_fit": 78, "skill_match": 75, "experience_relevance": 80, "trajectory": 85, "semantic_similarity": 0.7886, "engagement": 73.8}, "authenticity_flag": "none", "authenticity_notes": "", "reasoning": "The candidate has relevant experience in machine learning and recommendation systems, which aligns with the role requirements. They have shown growth and stability in their career, but lack explicit evidence of production experience with embeddings-based retrieval and vector databases.", "key_strengths": ["Strong ML background", "Experience with recommendation systems", "Long tenure in industry"], "key_gaps": ["Lack of direct evidence for embeddings-based retrieval", "Limited evidence for vector databases"], "location": "Vizag, Andhra Pradesh", "years_of_experience": 4.3, "engagement_score": 73.8}, {"shortlist_rank": 19, "candidate_id": "CAND_0092278", "name": "Ananya Arora", "current_title": "Senior NLP Engineer", "current_company": "Microsoft", "final_rank_score": 75.84, "scores": {"composite_fit": 88, "skill_match": 85, "experience_relevance": 90, "trajectory": 80, "semantic_similarity": 0.8638, "engagement": 53.9}, "authenticity_flag": "minor_concern", "authenticity_notes": "Candidate claims extensive experience with embeddings and vector databases, but lacks direct mention of sentence-transformers, BGE, E5, or OpenAI embeddings.", "reasoning": "The candidate has relevant experience in NLP and embedding-based retrieval, aligning closely with the role requirements. However, there are minor inconsistencies in the claimed skills.", "key_strengths": ["Extensive experience in NLP and embedding-based retrieval", "Strong background in production ML systems and evaluation frameworks"], "key_gaps": ["Lack of explicit mention of sentence-transformers, BGE, E5, or OpenAI embeddings"], "location": "Pune, Maharashtra", "years_of_experience": 6.8, "engagement_score": 53.9}, {"shortlist_rank": 20, "candidate_id": "CAND_0068351", "name": "Aadhya Iyer", "current_title": "Lead AI Engineer", "current_company": "Sarvam AI", "final_rank_score": 74.54, "scores": {"composite_fit": 82, "skill_match": 78, "experience_relevance": 90, "trajectory": 85, "semantic_similarity": 0.8639, "engagement": 81.4}, "authenticity_flag": "minor_concern", "authenticity_notes": "Candidate claims multiple skills not directly supported by their recent roles.", "reasoning": "The candidate has relevant experience and a strong skill set but overstates some skills not fully supported by their recent roles.", "key_strengths": ["Strong ML background", "Experience in production systems", "Fast-paced environment adaptability"], "key_gaps": ["Limited direct experience with embeddings-based retrieval", "No explicit mention of vector databases or hybrid search"], "location": "Delhi, Delhi", "years_of_experience": 6.4, "engagement_score": 81.4}, {"shortlist_rank": 21, "candidate_id": "CAND_0071974", "name": "Sai Verma", "current_title": "Senior AI Engineer", "current_company": "Netflix", "final_rank_score": 74.08, "scores": {"composite_fit": 82, "skill_match": 85, "experience_relevance": 90, "trajectory": 80, "semantic_similarity": 0.8732, "engagement": 74.5}, "authenticity_flag": "minor_concern", "authenticity_notes": "Claims of expertise in several areas (e.g., BM25, CNN, RAG, Content Writing, Speech Recognition, Object Detection) lack concrete evidence in the work history.", "reasoning": "The candidate has extensive experience in production ML systems and aligns well with the role requirements, but there are gaps in the evidence for some claimed skills.", "key_strengths": ["Production experience with embeddings-based retrieval", "Experience with vector databases", "Strong Python and code quality", "Designing evaluation frameworks"], "key_gaps": ["Lack of evidence for claimed skills like BM25, CNN, RAG, Content Writing, Speech Recognition, Object Detection"], "location": "Vizag, Andhra Pradesh", "years_of_experience": 7.8, "engagement_score": 74.5}, {"shortlist_rank": 22, "candidate_id": "CAND_0088025", "name": "Amit Arora", "current_title": "Staff Machine Learning Engineer", "current_company": "Yellow.ai", "final_rank_score": 73.98, "scores": {"composite_fit": 82, "skill_match": 78, "experience_relevance": 90, "trajectory": 85, "semantic_similarity": 0.8397, "engagement": 80.1}, "authenticity_flag": "minor_concern", "authenticity_notes": "Claims of LLM fine-tuning and distributed systems experience are not supported by specific examples in the work history.", "reasoning": "The candidate has extensive experience in search, retrieval, and ranking systems, aligning well with the role requirements. However, there are gaps in specific technologies and experiences mentioned in the resume.", "key_strengths": ["Production experience with embeddings-based retrieval", "Strong Python and code quality", "Experience with hybrid search systems", "Designing evaluation frameworks"], "key_gaps": ["LLM fine-tuning experience", "Distributed systems or large-scale inference optimization"], "location": "Jaipur, Rajasthan", "years_of_experience": 8.6, "engagement_score": 80.1}, {"shortlist_rank": 23, "candidate_id": "CAND_0093193", "name": "Aarohi Bose", "current_title": "Senior Machine Learning Engineer", "current_company": "Niramai", "final_rank_score": 73.64, "scores": {"composite_fit": 82, "skill_match": 85, "experience_relevance": 90, "trajectory": 80, "semantic_similarity": 0.8542, "engagement": 73.4}, "authenticity_flag": "minor_concern", "authenticity_notes": "Candidate claims extensive experience with vector databases and retrieval systems but lacks concrete evidence in their work history.", "reasoning": "The candidate has relevant experience and a strong background in machine learning and production systems, but lacks direct evidence of working with specific vector databases or retrieval systems as required.", "key_strengths": ["Strong ML experience", "Full-stack experience", "Prefers shipping systems over research"], "key_gaps": ["Lack of direct evidence for vector databases", "Limited evidence for embeddings-based retrieval"], "location": "Bangalore, Karnataka", "years_of_experience": 7.9, "engagement_score": 73.4}, {"shortlist_rank": 24, "candidate_id": "CAND_0093912", "name": "Advik Sethi", "current_title": "Senior Data Scientist", "current_company": "Razorpay", "final_rank_score": 73.59, "scores": {"composite_fit": 82, "skill_match": 78, "experience_relevance": 85, "trajectory": 80, "semantic_similarity": 0.8432, "engagement": 75.0}, "authenticity_flag": "minor_concern", "authenticity_notes": "Candidate claims extensive experience with embeddings and vector databases, but lacks direct evidence in their work history.", "reasoning": "The candidate has relevant experience and skills but lacks direct evidence for some key requirements like embeddings and vector databases.", "key_strengths": ["Strong ML background", "Experience with Elasticsearch", "Recent experience with RAG and eval frameworks"], "key_gaps": ["Lack of direct evidence for embeddings and vector databases", "Limited open-source contributions"], "location": "Chandigarh, Chandigarh", "years_of_experience": 5.3, "engagement_score": 75.0}, {"shortlist_rank": 25, "candidate_id": "CAND_0040820", "name": "Ayaan Vora", "current_title": "Senior Software Engineer (ML)", "current_company": "Meesho", "final_rank_score": 71.89, "scores": {"composite_fit": 82, "skill_match": 78, "experience_relevance": 85, "trajectory": 80, "semantic_similarity": 0.8007, "engagement": 64.6}, "authenticity_flag": "minor_concern", "authenticity_notes": "Candidate claims LLMs, Semantic Search, and Pinecone without direct evidence in their recent roles.", "reasoning": "The candidate has relevant experience in ML and NLP but lacks direct evidence of production experience with embeddings-based retrieval, vector databases, or end-to-end system shipping at scale.", "key_strengths": ["NLP expertise", "Growing ML engineering skills", "Long-term industry experience"], "key_gaps": ["Embeddings-based retrieval", "Vector database experience", "End-to-end system shipping"], "location": "Ahmedabad, Gujarat", "years_of_experience": 5.5, "engagement_score": 64.6}];
+
+// ── AVATAR PALETTE ────────────────────────────────────────
+const PAL=[
+  ['#5B6EF7','#0D113F'],['#3ECDC4','#072D2B'],['#F75B7A','#300818'],
+  ['#A78BFA','#1C1040'],['#36D399','#072615'],['#F5A623','#2A1B03'],
+  ['#60A5FA','#091B36'],['#FB923C','#2B1100'],
+];
+const ini=n=>n?n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase():'?';
+const pal=i=>PAL[i%PAL.length];
+const sc=v=>v>=75?'#36D399':v>=55?'#F5A623':'#F75B7A';
+const scC=v=>v>=75?'c-hi':v>=55?'c-mi':'c-lo';
+const aC=f=>(!f||f==='none')?'ok':f==='minor_concern'?'warn':'err';
+const aM=f=>(!f||f==='none')?'✓ Profile verified — no authenticity concerns detected':f==='minor_concern'?'⚠ Minor concern flagged — review noted discrepancies':'✕ Major authenticity concern — claims inconsistent with evidence';
+
+// ── STATE ─────────────────────────────────────────────────
+let S={cands:[],sel:null,filt:'all',jd:'',topk:400,n:25};
+
+// ── VIEWS ─────────────────────────────────────────────────
+function show(id){['v-land','v-pipe','v-dash'].forEach(v=>{document.getElementById(v).classList.toggle('hidden',v!==id);})}
+function goLand(){show('v-land')}
+
+// ── STARFIELD ─────────────────────────────────────────────
+(()=>{
+  const c=document.getElementById('starfield'),ctx=c.getContext('2d');
+  let stars=[];
+  function rsz(){c.width=innerWidth;c.height=innerHeight;stars=Array.from({length:130},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.2+.15,o:Math.random()*.5+.1,sp:Math.random()*.4+.05}));}
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    const t=Date.now()*.001;
+    stars.forEach(s=>{const o=s.o+Math.sin(t*s.sp)*.04;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(160,180,255,${Math.max(.04,o)})`;ctx.fill();});
+    requestAnimationFrame(draw);
+  }
+  rsz();addEventListener('resize',rsz);draw();
+})();
+
+// ── FILE HANDLING ─────────────────────────────────────────
+document.getElementById('f-cands').onchange=function(){
+  const n=this.files[0]?.name||'';
+  document.getElementById('fn-cands').textContent=n;
+  document.getElementById('dz-cands').classList.toggle('active',!!n);
+};
+document.getElementById('f-jd').onchange=function(){
+  const n=this.files[0]?.name||'';
+  document.getElementById('fn-jd').textContent=n;
+  document.getElementById('dz-jd').classList.toggle('active',!!n);
+  if(this.files[0]?.type==='text/plain'){
+    const r=new FileReader();
+    r.onload=e=>{document.getElementById('jd-inp').value=e.target.result;};
+    r.readAsText(this.files[0]);
+  }
+};
+
+// ── PIPELINE ──────────────────────────────────────────────
+function startRun(){
+  const jd=document.getElementById('jd-inp').value.trim();
+  const hasFile=document.getElementById('f-jd').files.length>0;
+  if(!jd && !hasFile){alert('Please paste a job description or upload a JD file first.');return;}
+  S.jd=jd;S.topk=+document.getElementById('cfg-k').value||400;S.n=+document.getElementById('cfg-n').value||25;
+  show('v-pipe');simulate();
+}
+function loadDemo(){S.cands=DEMO;show('v-pipe');simulate();}
+
+function simulate(){
+  const STAGES=[
+    {id:'s0',lbl:'Extracting role DNA…',logs:['→ Parsing job description','→ Calling Qwen2.5-7B-Instruct (4-bit)','→ Extracted 6 hard requirements, 5 soft','→ Role: Senior AI Engineer · seniority=senior']},
+    {id:'s1',lbl:'Profiling candidates…',logs:['→ Streaming 100,000+ JSONL records','→ Parsing career histories & skill endorsements','→ Computing evidenced vs claimed skill ratios','→ Building engagement scores from platform signals']},
+    {id:'s2',lbl:'Running semantic pre-filter…',logs:['→ BAAI/bge-small-en-v1.5 loaded on GPU 0','→ Encoding full pool in batches of 256','→ Encoding JD search query embedding','→ Top-'+S.topk+' by cosine similarity selected']},
+    {id:'s3',lbl:'Deep LLM evaluation…',logs:Array.from({length:8},(_,i)=>`→ [${(i+1)*50}/${S.topk}] avg 3.1s/candidate | ETA ${Math.round((S.topk-(i+1)*50)*3.1/60)}min`)},
+    {id:'s4',lbl:'Building shortlist…',logs:['→ Composite: 70% LLM · 20% semantic · 10% engagement','→ Authenticity penalties applied','→ MMR diversity pass: lambda=0.7','→ Final shortlist: '+S.n+' candidates selected']},
+  ];
+  const TOTAL=9000,PER=TOTAL/STAGES.length;
+  let si=0;
+  const act=i=>document.getElementById('s'+i)?.classList.add('act');
+  const done=i=>{const el=document.getElementById('s'+i);el?.classList.remove('act');el?.classList.add('done');};
+  const addLog=l=>{const b=document.getElementById('log-box'),d=document.createElement('div');d.className='log-line';d.textContent=l;b.insertBefore(d,b.firstChild);while(b.children.length>4)b.removeChild(b.lastChild);};
+  const setBar=p=>{document.getElementById('prog-fill').style.width=p+'%';};
+  const setEta=s=>{document.getElementById('prog-eta').textContent=s>0?'~'+s+'s remaining':'Finishing…';};
+  const setLbl=l=>{document.getElementById('prog-lbl').textContent=l;};
+  document.getElementById('pipe-sub').textContent='Processing '+S.topk+' candidates through 5-stage AI pipeline';
+  act(0);
+  const t0=Date.now();
+  function tick(){
+    const e=Date.now()-t0,p=Math.min(98,e/TOTAL*100);
+    setBar(p);setEta(Math.max(0,Math.round((TOTAL-e)/1000)));
+    const idx=Math.min(STAGES.length-1,Math.floor(e/PER));
+    if(idx>si){done(si);si=idx;act(si);}
+    const cur=STAGES[si];setLbl(cur.lbl);
+    const li=Math.floor((e%PER)/(PER/cur.logs.length));
+    if(cur.logs[li])addLog(cur.logs[li]);
+    if(e<TOTAL){requestAnimationFrame(tick);}
+    else{STAGES.forEach((_,i)=>done(i));setBar(100);setEta(0);setLbl('Pipeline complete — shortlist ready');setTimeout(showDash,650);}
+  }
+  requestAnimationFrame(tick);
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────
+function showDash(){
+  if(!S.cands.length)S.cands=DEMO;
+  const avg=(S.cands.reduce((a,c)=>a+c.final_rank_score,0)/S.cands.length).toFixed(1);
+  document.getElementById('tb-role').innerHTML='<b>Senior AI Engineer</b> · senior · Redrob AI';
+  document.getElementById('tb-screened').textContent='100,000+';
+  document.getElementById('tb-short').textContent=S.cands.length;
+  document.getElementById('tb-avg').textContent=avg;
+  show('v-dash');renderList();
+}
+
+// ── SIDEBAR ───────────────────────────────────────────────
+function setF(f,el){S.filt=f;document.querySelectorAll('.f-btn').forEach(x=>x.classList.remove('on'));el.classList.add('on');renderList();}
+
+function renderList(){
+  const q=(document.getElementById('sb-q')?.value||'').toLowerCase();
+  const list=S.cands.filter(c=>{
+    if(S.filt==='clean'&&c.authenticity_flag!=='none')return false;
+    if(S.filt==='high'&&c.final_rank_score<80)return false;
+    if(q&&!((c.name||'')+(c.current_title||'')).toLowerCase().includes(q))return false;
+    return true;
+  });
+  document.getElementById('sb-list').innerHTML=list.map((c,i)=>{
+    const[bg,fg]=pal(i),p=Math.round(c.final_rank_score),col=sc(p);
+    const dot=aC(c.authenticity_flag)==='ok'?'#36D399':aC(c.authenticity_flag)==='warn'?'#F5A623':'#F75B7A';
+    return`<div class="ccard${S.sel===c.candidate_id?' sel':''}" onclick="selC('${c.candidate_id}')">
+      <div class="cc-top">
+        <div class="av" style="background:${bg};color:${fg}">${ini(c.name)}</div>
+        <div class="cc-meta"><div class="cc-name">${c.name||c.candidate_id}</div><div class="cc-role">${c.current_title||'—'} · ${c.current_company||'—'}</div></div>
+        <div class="cc-rank">#${c.shortlist_rank}</div>
+      </div>
+      <div class="cc-bar-row">
+        <div class="cc-bar-bg"><div class="cc-bar" style="width:${p}%;background:${col}"></div></div>
+        <span class="cc-score" style="color:${col}">${p}</span>
+        <div class="auth-pip" style="background:${dot}"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selC(id){
+  S.sel=id;renderList();
+  const c=S.cands.find(x=>x.candidate_id===id);
+  if(c)renderDet(c,S.cands.indexOf(c));
+}
+
+// ── RADAR ─────────────────────────────────────────────────
+function radar(scores){
+  const DIMS=['Skill','Experience','Trajectory','Semantic','Engagement'];
+  const VALS=[(scores.skill_match||0)/100,(scores.experience_relevance||0)/100,(scores.trajectory||0)/100,scores.semantic_similarity||0,(scores.engagement||0)/100];
+  const cx=82,cy=78,R=54,N=5;
+  function pt(i,r){const a=Math.PI*2/N*i-Math.PI/2;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+  let rings='';
+  [.25,.5,.75,1].forEach(r=>{rings+=`<polygon points="${Array.from({length:N},(_,i)=>pt(i,R*r).join(',')).join(' ')}" fill="none" stroke="#1E2D45" stroke-width="${r===1?1.1:.5}"/>`;});
+  let axes='';for(let i=0;i<N;i++){const[x,y]=pt(i,R);axes+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#1E2D45" stroke-width=".5"/>`;}
+  const poly=VALS.map((v,i)=>pt(i,R*Math.max(.04,v)).join(',')).join(' ');
+  let dots='';VALS.forEach((v,i)=>{const[x,y]=pt(i,R*Math.max(.04,v));dots+=`<circle cx="${x}" cy="${y}" r="2.8" fill="#5B6EF7"/>`;});
+  let lbls='';DIMS.forEach((d,i)=>{const[x,y]=pt(i,R+15);lbls+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="7.5" font-family="Plus Jakarta Sans,sans-serif" fill="#4A5878">${d}</text>`;});
+  return`<svg viewBox="0 0 164 156" width="164" height="156">${rings}${axes}<polygon points="${poly}" fill="rgba(91,110,247,.16)" stroke="#5B6EF7" stroke-width="1.5" stroke-linejoin="round"/>${dots}${lbls}</svg>`;
+}
+
+// ── DETAIL ────────────────────────────────────────────────
+function renderDet(c,idx){
+  const[bg,fg]=pal(idx),sc_=c.final_rank_score,col=sc(sc_),scores=c.scores||{};
+  const acls=aC(c.authenticity_flag);
+  const str=Array.isArray(c.key_strengths)?c.key_strengths:(c.key_strengths||'').split(';').filter(Boolean);
+  const gap=Array.isArray(c.key_gaps)?c.key_gaps:(c.key_gaps||'').split(';').filter(Boolean);
+  const yoe=c.years_of_experience?c.years_of_experience+' yrs':'';
+  const eng=Math.round(scores.engagement||c.engagement_score||0);
+  const sem=Math.round((scores.semantic_similarity||0)*100);
+  document.getElementById('dash-main').innerHTML=`<div class="det">
+    <div class="det-hero">
+      <div class="av-lg" style="background:${bg};color:${fg}">${ini(c.name)}</div>
+      <div class="det-info">
+        <div class="det-name">${c.name||c.candidate_id}</div>
+        <div class="det-sub">${c.current_title||'—'} · ${c.current_company||'—'}</div>
+        <div class="tags">
+          ${c.location?`<span class="tag">📍 ${c.location}</span>`:''}
+          ${yoe?`<span class="tag">⏱ ${yoe}</span>`:''}
+          <span class="tag b">${c.candidate_id}</span>
+        </div>
+      </div>
+      <div class="score-hero">
+        <div class="score-big" style="color:${col}">${Math.round(sc_)}</div>
+        <div class="score-lbl">overall fit score</div>
+        <div class="score-rank">rank #${c.shortlist_rank} of ${S.cands.length}</div>
+      </div>
+    </div>
+    <div class="auth-ban ${acls}">${aM(c.authenticity_flag)}${c.authenticity_notes?' — '+c.authenticity_notes:''}</div>
+    <div class="viz-row">
+      <div class="radar-card"><div class="radar-lbl">Fit radar</div>${radar(scores)}</div>
+      <div class="scores-grid">
+        ${[['Skill match',scores.skill_match||0,'vs JD requirements'],['Experience',scores.experience_relevance||0,'career relevance'],['Trajectory',scores.trajectory||0,'growth & stability'],['Semantic',sem,'embedding similarity'],['Engagement',eng,'platform signals'],['Composite',scores.composite_fit||0,'LLM judgment']].map(([l,v,s])=>`<div class="s-tile"><div class="s-tile-lbl">${l}</div><div class="s-tile-val ${scC(v)}">${Math.round(v)}</div><div class="s-tile-track"><div class="s-tile-fill" style="width:${Math.round(v)}%;background:${sc(v)}"></div></div></div>`).join('')}
+      </div>
+    </div>
+    <div class="sec"><div class="sec-h">Recruiter reasoning</div><p class="reasoning">"${c.reasoning||'—'}"</p></div>
+    <div class="two-sec">
+      <div class="sec"><div class="sec-h">Key strengths</div><div class="pill-row">${str.map(x=>`<span class="pill s">${x}</span>`).join('')||'<span style="color:var(--text3);font-size:11px">—</span>'}</div></div>
+      <div class="sec"><div class="sec-h">Gaps to probe</div><div class="pill-row">${gap.map(x=>`<span class="pill g">${x}</span>`).join('')||'<span style="color:var(--text3);font-size:11px">—</span>'}</div></div>
+    </div>
+    <div class="sec"><div class="sec-h">Scoring breakdown</div>
+      ${[['Final rank score',Math.round(sc_)+' / 100'],['Composite fit',Math.round(scores.composite_fit||0)+' / 100'],['Skill match',Math.round(scores.skill_match||0)+' / 100'],['Experience relevance',Math.round(scores.experience_relevance||0)+' / 100'],['Trajectory score',Math.round(scores.trajectory||0)+' / 100'],['Semantic similarity',(scores.semantic_similarity||0).toFixed(4)],['Engagement score',eng+' / 100'],['Authenticity flag',c.authenticity_flag||'none']].map(([k,v])=>`<div class="sig-row"><span class="sig-k">${k}</span><span class="sig-v">${v}</span></div>`).join('')}
+    </div>
+  </div>`;
+}
+</script>
+</body>
+</html>
