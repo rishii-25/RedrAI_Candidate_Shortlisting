@@ -4,6 +4,23 @@
 
 ---
 
+## 🌐 Live Dashboard
+
+Experience the interactive **Neural-X Dashboard** directly in your browser.
+
+<p align="center">
+  <a href="https://neural-x.streamlit.app/" target="_blank">
+    <img src="https://img.shields.io/badge/🚀%20Launch%20Live%20Dashboard-Visit%20Now-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Live Dashboard">
+  </a>
+</p>
+
+> **🔗 Live Demo:** https://neural-x.streamlit.app/
+
+Explore the deployed application to:
+- 📊 Visualize real-time insights
+- 🤖 Interact with AI-powered features
+- ⚡ Experience the complete project without local installation
+
 ## How it works (30-second version)
 
 ```
